@@ -84,6 +84,8 @@ td .unavailable{font-size:14.3px}
   line-height:1.15;
 }
 .index-points{font-size:13px;font-weight:600}
+.index-period,.index-source{font-size:clamp(10px,8cqi,12px);font-weight:600}
+.index-source{color:var(--muted);margin-top:2px}
 .index-time{font-size:clamp(10px, 8cqi, 12px);margin-top:8px}
 #indices{grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr));gap:clamp(7px, 1vw, 12px)}
 </style>
@@ -107,15 +109,18 @@ td .unavailable{font-size:14.3px}
   <div class="table-wrap"><table><thead><tr><th scope="col"><button class="sort" data-sort="symbol">Security <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="price">Last price <span aria-hidden="true">↕</span></button></th><th scope="col" id="changeColumn"><button class="sort" data-sort="change">Day change <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="changePct">Day % <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="currency">Currency <span aria-hidden="true">↕</span></button></th><th scope="col">Quote time</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div id="empty" class="empty hidden">No matching securities. Check your sheet or clear your search.</div>
  </section>
- <div class="footer"><span>Source: your published Google Sheets CSV</span></div>
+ <div class="footer"><span>Stock and index feed: your published Google Sheets CSV</span></div>
  <p class="help">Company marks are loaded from website favicons and may vary in appearance or availability. The sheet is published for link-based viewing, so anyone with the published URL may be able to read its contents. Published-sheet updates can take a few minutes to appear. The dashboard refreshes periodically, but that does not make the underlying quotes real-time.</p>
 </main>
 <script>
 // Published CSV supplied by the user. Read-only; no Google API key required.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgFY3pWng19oMQTYmPudJfh51wEJdwSWUSHnnXPWIvvfRLga-HSOAmwRDuE34pknZEzzD9InX3d7aq/pub?output=csv";
 const REFRESH_MS = 5 * 60 * 1000;
+const BITCOIN_SYMBOL = "CURRENCY:BTCUSD";
+const BITCOIN_TICKER_URL = "https://api.binance.us/api/v3/ticker/24hr?symbol=BTCUSD";
 let watch = [];
 let overviewQuotes = [];
+let bitcoinTicker = null;
 let refreshing = false;
 let sortBy = null;
 let sortDirection = 1;
@@ -125,7 +130,7 @@ const OVERVIEW_NAMES = {
   "INDEXNASDAQ:.IXIC": "Nasdaq Composite",
   "INDEXDJX:.DJI": "Dow Jones",
   "INDEXTSI:OSPTX": "S&P/TSX Composite",
-  "CURRENCY:BTCUSD": "Bitcoin (USD)",
+  [BITCOIN_SYMBOL]: "Bitcoin (USD)",
 };
 const COMPANIES = {
   "HKG:0992": ["Lenovo Group", "lenovo.com"],
@@ -339,15 +344,66 @@ function renderMarket() {
   </span>`).join("");
   byId("tickerTrack").innerHTML = tape + `<div aria-hidden="true">${tape}</div>`;
   byId("tickerStatus").textContent = watch.length + " symbols · Google Sheet";
-  byId("indices").innerHTML = overviewQuotes.length ? overviewQuotes.map(quote => `<article class="card index-card">
-    <div class="index-name">${esc(quote.name)}</div>
-    <div class="index-value">${quote.price == null ? "N/A" : quote.price.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-    <div class="index-meta ${cls(quote.changePct ?? quote.change)}">
-      ${quote.changePct == null ? "" : `<span>${pct(quote.changePct)}</span>`}
-      ${quote.change == null ? "" : `<span class="index-points">${signed(quote.change)} pts</span>`}
-    </div>
-    ${quote.updatedAt ? `<div class="index-time">${esc(quote.updatedAt)}</div>` : ""}
-  </article>`).join("") : '<article class="card"><div class="index-name">No market overview quotes detected</div><div class="index-meta">Add index or Bitcoin rows to your sheet to show them here.</div></article>';
+  renderOverview();
+}
+
+function renderOverview() {
+  byId("indices").innerHTML = overviewQuotes.length ? overviewQuotes.map(quote => {
+    const isBitcoin = quote.symbol === BITCOIN_SYMBOL;
+    const bitcoin = isBitcoin ? bitcoinTicker : null;
+    const price = bitcoin?.price ?? quote.price;
+    const changePct = isBitcoin ? bitcoin?.changePct : quote.changePct;
+    const change = isBitcoin ? null : quote.change;
+    const updatedAt = bitcoin?.updatedAt || quote.updatedAt;
+    const formattedPrice = price == null ? "N/A" : price.toLocaleString("en-CA", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2,
+    });
+    return `<article class="card index-card">
+      <div class="index-name">${esc(quote.name)}</div>
+      <div class="index-value">${formattedPrice}</div>
+      <div class="index-meta ${cls(changePct ?? change)}">
+        ${changePct == null ? "" : `<span>${pct(changePct)}</span>${isBitcoin ? '<span class="index-period">24h</span>' : ""}`}
+        ${change == null ? "" : `<span class="index-points">${signed(change)} pts</span>`}
+      </div>
+      ${updatedAt ? `<div class="index-time">${bitcoin ? `<time datetime="${bitcoin.isoTime}">${esc(updatedAt)}</time>` : esc(updatedAt)}</div>` : ""}
+      ${bitcoin ? '<div class="index-source">Binance.US</div>' : ""}
+    </article>`;
+  }).join("") : '<article class="card"><div class="index-name">No market overview quotes detected</div><div class="index-meta">Add index or Bitcoin rows to your sheet to show them here.</div></article>';
+}
+
+const bitcoinTime = new Intl.DateTimeFormat("en-CA", {
+  month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  second: "2-digit", timeZoneName: "short",
+});
+
+async function refreshBitcoin() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(BITCOIN_TICKER_URL, {
+      cache: "no-store", credentials: "omit", signal: controller.signal,
+    });
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (data.symbol !== "BTCUSD") return false;
+    const price = number(data.lastPrice);
+    const changePct = number(data.priceChangePercent);
+    const quoteTimestamp = number(data.closeTime);
+    if (price == null || price <= 0 || changePct == null || !quoteTimestamp) return false;
+    const time = new Date(quoteTimestamp);
+    if (!Number.isFinite(time.getTime()) || quoteTimestamp < (bitcoinTicker?.quoteTimestamp ?? 0)) return false;
+    bitcoinTicker = {
+      price, changePct, quoteTimestamp,
+      updatedAt: bitcoinTime.format(time),
+      isoTime: time.toISOString(),
+    };
+    return true;
+  } catch {
+    // Keep the last exchange quote, or fall back to the sheet price on first load.
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 const sortButtons = [...document.querySelectorAll(".sort")];
@@ -386,6 +442,7 @@ async function refreshSheet() {
   byId("feedNotice").textContent = "Connecting to your published Google Sheet.";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
+  const bitcoinRefresh = refreshBitcoin();
 
   try {
     const response = await fetch(SHEET_CSV_URL, { cache: "no-store", mode: "cors", signal: controller.signal });
@@ -418,6 +475,7 @@ async function refreshSheet() {
     byId("feedNotice").textContent = `Connection failed. ${reason}${watch.length || overviewQuotes.length ? " Showing the last successful refresh." : ""}`;
   } finally {
     clearTimeout(timeout);
+    if (await bitcoinRefresh) renderOverview();
     refreshing = false;
     button.disabled = false;
     button.textContent = "↻ Refresh sheet";
