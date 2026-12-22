@@ -10,30 +10,28 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:22px clamp(16px,4vw,42px) 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1500px;margin:auto}
 .brand{display:flex;align-items:center;gap:11px}.mark{width:38px;height:38px;border-radius:12px;background:#1c2b43;color:white;display:grid;place-items:center;font-weight:800;font-size:19px}.brand h1{font-size:19px;margin:0;letter-spacing:-.4px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}button,.file-label{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover,.file-label:hover{filter:brightness(.97)}
+.actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}button,.file-label{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover,.file-label:hover{filter:brightness(.97)}
 main{max-width:1500px;margin:auto;padding:0 clamp(16px,4vw,42px) 36px}
-.notice{display:flex;gap:10px;align-items:flex-start;background:#fff8e7;border:1px solid #f1dfaa;color:#70561b;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.45;margin:10px 0 18px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:#fff8e7;border:1px solid #f1dfaa;color:#70561b;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.45;margin:18px 0 0}
 .ticker{background:#18263a;color:#fff;border-radius:15px;padding:17px 0;overflow:hidden;box-shadow:var(--shadow);position:relative}
-.ticker-top{padding:0 19px 12px;display:flex;justify-content:space-between;color:#b9c5d5;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .marquee{overflow:hidden;white-space:nowrap}.track{display:inline-flex;min-width:max-content;animation:scroll 105s linear infinite}.ticker:hover .track{animation-play-state:paused}.ticker-item{display:inline-flex;align-items:center;gap:12px;padding:7px 32px;border-right:1px solid #34445a}.ticker-item b{font-size:20px;letter-spacing:.01em}.ticker-item small{color:#a9b8ca;font-size:12px}.ticker-item strong{font-size:18px}.ticker-item .ticker-change{font-size:16px}.up{color:#55d6a1!important}.down{color:#ff8290!important}.flat{color:#d3dbe5!important}
 @keyframes scroll{to{transform:translateX(-50%)}}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:25px 0 12px;gap:12px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}.index-name{font-size:12px;color:var(--muted)}.index-value{font-size:21px;font-weight:700;margin:8px 0 5px;letter-spacing:-.5px}.index-meta{font-size:12px}
 .panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:13px 15px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13px;min-width:180px;outline:none}.search:focus{border-color:#9aafff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#7b8796;padding:12px 15px;background:#fbfcfd}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 15px;border-top:1px solid #eff2f5;font-size:13px;font-variant-numeric:tabular-nums}td:first-child{font-weight:700}.security-cell{display:flex;align-items:center;gap:11px;min-width:205px}.company{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}.company-logo{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#f1f4f8;border:1px solid #e7ebf0;display:grid;place-items:center;overflow:hidden;color:#526174;font-size:11px;font-weight:800}.company-logo img{width:25px;height:25px;object-fit:contain}.market-pill{font-size:10px;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:#627084;margin-left:6px}.row-actions{color:#8793a2;cursor:pointer}.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
-.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:13px}.tag{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;background:#edf2ff;color:#3454b4;font-size:10px;font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;background:#edf2ff;color:#3454b4;font-size:10px;font-weight:700}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 28px));box-shadow:0 25px 80px #16243c44}dialog::backdrop{background:#15223877}.modal{padding:21px}.modal h3{margin:0 0 5px}.modal p{font-size:12px;color:var(--muted);line-height:1.5}.modal label{display:block;font-size:12px;font-weight:650;margin:13px 0 5px}.modal input,.modal select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.help{font-size:11px;color:var(--muted);line-height:1.55;margin-top:14px}.hidden{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:start;flex-direction:column}}
 @media(max-width:520px){header{align-items:flex-start}.brand h1{font-size:17px}.actions button{padding:9px}.grid{gap:8px}.card{padding:12px}.index-value{font-size:18px}.ticker-item{padding:7px 22px}.ticker-item b{font-size:18px}.ticker-item strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.track{animation:none}}
-#lastUpdated{flex-basis:100%;text-align:right;color:var(--muted);font-size:11px}
+#lastUpdated{margin-inline-start:8px;white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#lastUpdated:empty{display:none}
 .sort{background:none;border:0;border-radius:4px;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap}
 .sort span{margin-left:3px}.sort:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 th[aria-sort] .sort{color:#3454b4}.unavailable{color:var(--muted);font-size:11px}
 td .up,td.up{color:var(--green)!important}td .down,td.down{color:var(--red)!important}td.flat{color:var(--muted)!important}
 .company-logo{position:relative}.company-logo img{position:absolute;inset:0;margin:auto;background:#f1f4f8}
 /* Larger tape and watchlist for a desk display. */
-.ticker{padding-block:25.5px}
-.ticker-top{font-size:16.5px;padding-bottom:18px}
 .track{animation-duration:157.5s}
 .ticker-item{gap:18px;padding:10.5px 48px}
 .ticker-item b{font-size:30px}
@@ -93,12 +91,10 @@ td .unavailable{font-size:14.3px}
 <body>
 <header>
  <div class="brand"><div class="mark">M</div><div><h1>Marketboard</h1><div class="sub">Your personal market watch</div></div></div>
- <div class="actions"><button id="refreshBtn" class="primary">↻ Refresh sheet</button><button id="fullBtn">⛶ Fullscreen</button><span id="lastUpdated" role="status">Waiting for first sheet refresh…</span></div>
+ <div class="actions"><button id="refreshBtn" class="primary">↻ Refresh sheet</button><button id="fullBtn">⛶ Fullscreen</button><time id="lastUpdated" role="status" title="Google Sheet fetch time"></time></div>
 </header>
 <main>
- <div class="notice"><b>Google Sheets feed</b><span id="feedNotice">Connecting to your published Google Sheet. Quotes and timestamps will be shown exactly as supplied by the sheet; the dashboard does not independently verify market data.</span></div>
- <section class="ticker">
-  <div class="ticker-top"><span>Market tape</span><span id="tickerStatus">Connecting…</span></div>
+ <section class="ticker" aria-label="Scrolling quotes">
   <div class="marquee"><div class="track" id="tickerTrack"></div></div>
  </section>
  <div class="section-head"><div><h2>Market overview</h2><p>Index levels and Bitcoin in US dollars.</p></div><span class="tag">US + Canada</span></div>
@@ -109,7 +105,7 @@ td .unavailable{font-size:14.3px}
   <div class="table-wrap"><table><thead><tr><th scope="col"><button class="sort" data-sort="symbol">Security <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="price">Last price <span aria-hidden="true">↕</span></button></th><th scope="col" id="changeColumn"><button class="sort" data-sort="change">Day change <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="changePct">Day % <span aria-hidden="true">↕</span></button></th><th scope="col"><button class="sort" data-sort="currency">Currency <span aria-hidden="true">↕</span></button></th><th scope="col">Quote time</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div id="empty" class="empty hidden">No matching securities. Check your sheet or clear your search.</div>
  </section>
- <div class="footer"><span>Stock and index feed: your published Google Sheets CSV</span></div>
+ <div class="notice"><b>Google Sheets feed</b><span id="feedNotice" role="status">Connecting to your published Google Sheet.</span></div>
  <p class="help">Company marks are loaded from website favicons and may vary in appearance or availability. The sheet is published for link-based viewing, so anyone with the published URL may be able to read its contents. Published-sheet updates can take a few minutes to appear. The dashboard refreshes periodically, but that does not make the underlying quotes real-time.</p>
 </main>
 <script>
@@ -343,7 +339,6 @@ function renderMarket() {
     <strong class="ticker-change ${cls(quote.changePct)}">${quote.changePct == null ? "N/A" : pct(quote.changePct)}</strong>
   </span>`).join("");
   byId("tickerTrack").innerHTML = tape + `<div aria-hidden="true">${tape}</div>`;
-  byId("tickerStatus").textContent = watch.length + " symbols · Google Sheet";
   renderOverview();
 }
 
@@ -429,7 +424,7 @@ for (const button of sortButtons) {
 
 const fetchTime = new Intl.DateTimeFormat("en-CA", {
   year: "numeric", month: "short", day: "numeric",
-  hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short",
+  hour: "numeric", minute: "2-digit", second: "2-digit",
 });
 
 async function refreshSheet() {
@@ -438,7 +433,6 @@ async function refreshSheet() {
   const button = byId("refreshBtn");
   button.disabled = true;
   button.textContent = "Refreshing…";
-  byId("tickerStatus").textContent = "Fetching sheet…";
   byId("feedNotice").textContent = "Connecting to your published Google Sheet.";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -460,7 +454,10 @@ async function refreshSheet() {
     renderWatchlist();
     renderMarket();
     const dated = watch.filter(quote => quote.updatedAt).length;
-    byId("lastUpdated").textContent = "Sheet fetched at " + fetchTime.format(new Date());
+    const fetchedAt = new Date();
+    const fetchClock = byId("lastUpdated");
+    fetchClock.dateTime = fetchedAt.toISOString();
+    fetchClock.textContent = fetchTime.format(fetchedAt);
     const timestampStatus = dated === 0
       ? "The sheet supplies no quote timestamps."
       : `The sheet supplies quote timestamps for ${dated} of ${watch.length} securities.`;
@@ -471,7 +468,6 @@ async function refreshSheet() {
     const reason = error.name === "AbortError" ? "The request timed out after 15 seconds."
       : error.name === "TypeError" ? "The browser could not fetch the published sheet."
         : error.message;
-    byId("tickerStatus").textContent = "Feed unavailable";
     byId("feedNotice").textContent = `Connection failed. ${reason}${watch.length || overviewQuotes.length ? " Showing the last successful refresh." : ""}`;
   } finally {
     clearTimeout(timeout);
