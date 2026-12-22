@@ -53,7 +53,39 @@ td .unavailable{font-size:14.3px}
 .index-meta.up{color:var(--green)!important}
 .index-meta.down{color:var(--red)!important}
 .index-meta.flat,.index-time{color:var(--muted)!important}
-.index-time{font-size:11px;margin-top:5px}
+.index-card{
+  container-type:inline-size;
+  padding:clamp(16px, 2vw, 24px);
+  font-variant-numeric:tabular-nums;
+}
+.index-card .index-name{
+  min-block-size:2.5em;
+  color:var(--ink);
+  font-size:16px;
+  font-weight:650;
+  line-height:1.25;
+}
+.index-card .index-value{
+  margin:6px 0 8px;
+  font-size:clamp(30px, 21cqi, 54px);
+  font-weight:750;
+  line-height:1.05;
+  letter-spacing:-.035em;
+  white-space:nowrap;
+}
+.index-card .index-meta{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  font-size:clamp(23px, 13cqi, 34px);
+  font-weight:700;
+  line-height:1.15;
+}
+.index-points{font-size:13px;font-weight:600}
+.index-time{font-size:12px;margin-top:10px}
+@media(max-width:950px){#indices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){#indices{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -306,11 +338,13 @@ function renderMarket() {
   </span>`).join("");
   byId("tickerTrack").innerHTML = tape + `<div aria-hidden="true">${tape}</div>`;
   byId("tickerStatus").textContent = watch.length + " symbols · Google Sheet";
-  byId("indices").innerHTML = benchmarks.length ? benchmarks.map(quote => `<article class="card">
+  byId("indices").innerHTML = benchmarks.length ? benchmarks.map(quote => `<article class="card index-card">
     <div class="index-name">${esc(quote.name)}</div>
     <div class="index-value">${quote.price == null ? "N/A" : quote.price.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-    <div class="index-meta ${cls(quote.changePct)}">${quote.change == null ? "" : signed(quote.change)}
-      ${quote.changePct == null ? "" : pct(quote.changePct)}</div>
+    <div class="index-meta ${cls(quote.changePct ?? quote.change)}">
+      ${quote.changePct == null ? "" : `<span>${pct(quote.changePct)}</span>`}
+      ${quote.change == null ? "" : `<span class="index-points">${signed(quote.change)} pts</span>`}
+    </div>
     ${quote.updatedAt ? `<div class="index-time">${esc(quote.updatedAt)}</div>` : ""}
   </article>`).join("") : '<article class="card"><div class="index-name">No benchmark rows detected</div><div class="index-meta">Add index rows to your sheet to show them here.</div></article>';
 }
