@@ -33,8 +33,8 @@ td .up,td.up{color:var(--green)!important}td .down,td.down{color:var(--red)!impo
 .company-logo{position:relative}.company-logo img{position:absolute;inset:0;margin:auto;background:#f1f4f8}
 /* Larger tape and watchlist for a desk display. */
 .track{animation-duration:157.5s}
-.ticker-item{gap:18px;padding:10.5px 48px}
-.ticker-item b{font-size:30px}
+.ticker-item{gap:clamp(10px,1.4vw,18px);padding:10.5px clamp(20px,3.2vw,48px)}
+.ticker-item b{font-size:30px;max-inline-size:clamp(150px,34vw,360px);overflow:hidden;text-overflow:ellipsis}
 .ticker-item small{font-size:18px}
 .ticker-item strong{font-size:27px}
 .ticker-item .ticker-change{font-size:24px}
@@ -334,7 +334,7 @@ const signed = value => (value > 0 ? "+" : "") + value.toFixed(2);
 
 function renderMarket() {
   const tape = watch.map(quote => `<span class="ticker-item">
-    ${logoMarkup(quote, true)}<b>${esc(quote.symbol)}</b><small>${esc(quote.currency)}</small>
+    ${logoMarkup(quote, true)}<b title="${esc(quote.name)} · ${esc(quote.symbol)}">${esc(quote.name)}</b><small>${esc(quote.currency)}</small>
     <strong>${quote.price == null ? "N/A" : money(quote.price, quote.currency)}</strong>
     <strong class="ticker-change ${cls(quote.changePct)}">${quote.changePct == null ? "N/A" : pct(quote.changePct)}</strong>
   </span>`).join("");
