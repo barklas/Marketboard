@@ -31,6 +31,29 @@ dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 28px));
 th[aria-sort] .sort{color:#3454b4}.unavailable{color:var(--muted);font-size:11px}
 td .up,td.up{color:var(--green)!important}td .down,td.down{color:var(--red)!important}td.flat{color:var(--muted)!important}
 .company-logo{position:relative}.company-logo img{position:absolute;inset:0;margin:auto;background:#f1f4f8}
+/* Larger tape and watchlist for a desk display. */
+.ticker{padding-block:25.5px}
+.ticker-top{font-size:16.5px;padding-bottom:18px}
+.track{animation-duration:157.5s}
+.ticker-item{gap:18px;padding:10.5px 48px}
+.ticker-item b{font-size:30px}
+.ticker-item small{font-size:18px}
+.ticker-item strong{font-size:27px}
+.ticker-item .ticker-change{font-size:24px}
+.ticker-logo{width:54px;height:54px;flex-basis:54px;font-size:16.5px}
+.ticker-logo img{width:37.5px;height:37.5px}
+th{font-size:13px}
+td{font-size:16.9px;padding-block:18.2px}
+.security-cell{gap:14.3px}
+.company{font-size:14.3px}
+.market-pill{font-size:13px}
+td .company-logo{width:46.8px;height:46.8px;flex-basis:46.8px;font-size:14.3px}
+td .company-logo img{width:32.5px;height:32.5px}
+td .unavailable{font-size:14.3px}
+.index-meta.up{color:var(--green)!important}
+.index-meta.down{color:var(--red)!important}
+.index-meta.flat,.index-time{color:var(--muted)!important}
+.index-time{font-size:11px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -44,7 +67,7 @@ td .up,td.up{color:var(--green)!important}td .down,td.down{color:var(--red)!impo
   <div class="ticker-top"><span>Market tape</span><span id="tickerStatus">Connecting…</span></div>
   <div class="marquee"><div class="track" id="tickerTrack"></div></div>
  </section>
- <div class="section-head"><div><h2>Market overview</h2><p>Benchmarks are displayed here if your sheet includes index rows.</p></div><span class="tag">US + Canada</span></div>
+ <div class="section-head"><div><h2>Market overview</h2><p>Benchmark levels and daily changes from your Google Sheet.</p></div><span class="tag">US + Canada</span></div>
  <section class="grid" id="indices"></section>
  <div class="section-head"><div><h2>Your watchlist</h2><p>Quotes from your Google Sheet · edit the sheet to add or remove securities.</p></div></div>
  <section class="panel">
@@ -60,10 +83,17 @@ td .up,td.up{color:var(--green)!important}td .down,td.down{color:var(--red)!impo
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgFY3pWng19oMQTYmPudJfh51wEJdwSWUSHnnXPWIvvfRLga-HSOAmwRDuE34pknZEzzD9InX3d7aq/pub?output=csv";
 const REFRESH_MS = 5 * 60 * 1000;
 let watch = [];
+let benchmarks = [];
 let refreshing = false;
 let sortBy = null;
 let sortDirection = 1;
 // Sheet-supplied names and website domains take precedence over these defaults.
+const BENCHMARK_NAMES = {
+  "INDEXSP:.INX": "S&P 500",
+  "INDEXNASDAQ:.IXIC": "Nasdaq Composite",
+  "INDEXDJX:.DJI": "Dow Jones Industrial Average",
+  "INDEXTSI:OSPTX": "S&P/TSX Composite",
+};
 const COMPANIES = {
   "HKG:0992": ["Lenovo Group", "lenovo.com"],
   AAPL: ["Apple", "apple.com"],
@@ -208,11 +238,12 @@ function normalize(rows) {
 
     const quoteTime = read("quotetimestamp", "quotetime", "lasttradetime", "tradetime", "lastupdated", "updatedat", "updated", "timestamp", "datetime", "asof", "date");
     const updatedAt = /^(?:sheet value|n\/?a|unavailable|null|[-–—]+|#.*)$/i.test(quoteTime) ? "" : quoteTime;
-    const isBenchmark = /index|benchmark/i.test(sheetMarket || market) || /^\^(GSPC|IXIC|DJI|GSPTSE)$/.test(symbol);
+    const benchmarkName = BENCHMARK_NAMES[symbol];
+    const isBenchmark = Boolean(benchmarkName) || /index|benchmark/i.test(sheetMarket || market) || /^\^(GSPC|IXIC|DJI|GSPTSE)$/.test(symbol);
 
     return [{
-      symbol, ticker, name: name && name.toUpperCase() !== symbol && name.toUpperCase() !== ticker
-        ? name : company?.[0] || ticker,
+      symbol, ticker, name: benchmarkName || (name && name.toUpperCase() !== symbol && name.toUpperCase() !== ticker
+        ? name : company?.[0] || ticker),
       market, currency, price, change, changePct, updatedAt, domain, isBenchmark,
     }];
   });
@@ -275,12 +306,12 @@ function renderMarket() {
   </span>`).join("");
   byId("tickerTrack").innerHTML = tape + `<div aria-hidden="true">${tape}</div>`;
   byId("tickerStatus").textContent = watch.length + " symbols · Google Sheet";
-  const benchmarks = watch.filter(quote => quote.isBenchmark);
   byId("indices").innerHTML = benchmarks.length ? benchmarks.map(quote => `<article class="card">
     <div class="index-name">${esc(quote.name)}</div>
-    <div class="index-value">${quote.price == null ? "N/A" : quote.price.toLocaleString("en-CA")}</div>
+    <div class="index-value">${quote.price == null ? "N/A" : quote.price.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
     <div class="index-meta ${cls(quote.changePct)}">${quote.change == null ? "" : signed(quote.change)}
-      ${quote.changePct == null ? "" : `(${pct(quote.changePct)})`}</div>
+      ${quote.changePct == null ? "" : pct(quote.changePct)}</div>
+    ${quote.updatedAt ? `<div class="index-time">${esc(quote.updatedAt)}</div>` : ""}
   </article>`).join("") : '<article class="card"><div class="index-name">No benchmark rows detected</div><div class="index-meta">Add index rows to your sheet to show them here.</div></article>';
 }
 
@@ -330,7 +361,8 @@ async function refreshSheet() {
     }
     const quotes = normalize(parseCSV(csv));
     if (!quotes.length) throw Error("No ticker rows were found in the published sheet.");
-    watch = quotes;
+    watch = quotes.filter(quote => !quote.isBenchmark);
+    benchmarks = quotes.filter(quote => quote.isBenchmark);
     if (sortBy === "change" && !watch.some(quote => quote.change != null)) sortBy = null;
     renderSort();
     renderWatchlist();
@@ -340,13 +372,15 @@ async function refreshSheet() {
     const timestampStatus = dated === 0
       ? "The sheet supplies no quote timestamps."
       : `The sheet supplies quote timestamps for ${dated} of ${watch.length} securities.`;
-    byId("feedNotice").textContent = `Connected. Loaded ${watch.length} securities. ${timestampStatus}`;
+    const benchmarkStatus = benchmarks.length
+      ? ` and ${benchmarks.length} ${benchmarks.length === 1 ? "benchmark" : "benchmarks"}` : "";
+    byId("feedNotice").textContent = `Connected. Loaded ${watch.length} securities${benchmarkStatus}. ${timestampStatus}`;
   } catch (error) {
     const reason = error.name === "AbortError" ? "The request timed out after 15 seconds."
       : error.name === "TypeError" ? "The browser could not fetch the published sheet."
         : error.message;
     byId("tickerStatus").textContent = "Feed unavailable";
-    byId("feedNotice").textContent = `Connection failed. ${reason}${watch.length ? " Showing the last successful refresh." : ""}`;
+    byId("feedNotice").textContent = `Connection failed. ${reason}${watch.length || benchmarks.length ? " Showing the last successful refresh." : ""}`;
   } finally {
     clearTimeout(timeout);
     refreshing = false;
