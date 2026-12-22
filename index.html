@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f7fa">
-<title>Marketboard — Google Sheets Connection Test</title>
+<title>Marketboard — Personal Market Watch</title>
 <style>
 :root{--bg:#f5f7fa;--surface:#fff;--ink:#182230;--muted:#687586;--line:#e6ebf1;--green:#13845b;--red:#c43d4f;--blue:#315eea;--shadow:0 8px 30px rgba(28,43,64,.06)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -13,17 +13,17 @@ header{padding:22px clamp(16px,4vw,42px) 14px;display:flex;align-items:center;ju
 .actions{display:flex;gap:8px;flex-wrap:wrap}button,.file-label{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover,.file-label:hover{filter:brightness(.97)}
 main{max-width:1500px;margin:auto;padding:0 clamp(16px,4vw,42px) 36px}
 .notice{display:flex;gap:10px;align-items:flex-start;background:#fff8e7;border:1px solid #f1dfaa;color:#70561b;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.45;margin:10px 0 18px}
-.ticker{background:#18263a;color:#fff;border-radius:15px;padding:15px 0;overflow:hidden;box-shadow:var(--shadow);position:relative}
-.ticker-top{padding:0 17px 11px;display:flex;justify-content:space-between;color:#b9c5d5;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.marquee{overflow:hidden;white-space:nowrap}.track{display:inline-flex;min-width:max-content;animation:scroll 75s linear infinite}.ticker:hover .track{animation-play-state:paused}.ticker-item{display:inline-flex;align-items:center;gap:10px;padding:5px 27px;border-right:1px solid #34445a}.ticker-item b{font-size:15px}.ticker-item small{color:#a9b8ca}.ticker-item strong{font-size:14px}.up{color:#55d6a1!important}.down{color:#ff8290!important}.flat{color:#d3dbe5!important}
+.ticker{background:#18263a;color:#fff;border-radius:15px;padding:17px 0;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.ticker-top{padding:0 19px 12px;display:flex;justify-content:space-between;color:#b9c5d5;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.marquee{overflow:hidden;white-space:nowrap}.track{display:inline-flex;min-width:max-content;animation:scroll 105s linear infinite}.ticker:hover .track{animation-play-state:paused}.ticker-item{display:inline-flex;align-items:center;gap:12px;padding:7px 32px;border-right:1px solid #34445a}.ticker-item b{font-size:20px;letter-spacing:.01em}.ticker-item small{color:#a9b8ca;font-size:12px}.ticker-item strong{font-size:18px}.ticker-item .ticker-change{font-size:16px}.up{color:#55d6a1!important}.down{color:#ff8290!important}.flat{color:#d3dbe5!important}
 @keyframes scroll{to{transform:translateX(-50%)}}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:25px 0 12px;gap:12px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}.index-name{font-size:12px;color:var(--muted)}.index-value{font-size:21px;font-weight:700;margin:8px 0 5px;letter-spacing:-.5px}.index-meta{font-size:12px}
-.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:13px 15px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13px;min-width:180px;outline:none}.search:focus{border-color:#9aafff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#7b8796;padding:12px 15px;background:#fbfcfd}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 15px;border-top:1px solid #eff2f5;font-size:13px;font-variant-numeric:tabular-nums}td:first-child{font-weight:700}.company{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}.market-pill{font-size:10px;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:#627084;margin-left:6px}.row-actions{color:#8793a2;cursor:pointer}.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:13px 15px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13px;min-width:180px;outline:none}.search:focus{border-color:#9aafff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#7b8796;padding:12px 15px;background:#fbfcfd}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 15px;border-top:1px solid #eff2f5;font-size:13px;font-variant-numeric:tabular-nums}td:first-child{font-weight:700}.security-cell{display:flex;align-items:center;gap:11px;min-width:205px}.company{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}.company-logo{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#f1f4f8;border:1px solid #e7ebf0;display:grid;place-items:center;overflow:hidden;color:#526174;font-size:11px;font-weight:800}.company-logo img{width:25px;height:25px;object-fit:contain}.market-pill{font-size:10px;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:#627084;margin-left:6px}.row-actions{color:#8793a2;cursor:pointer}.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
 .footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:13px}.tag{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;background:#edf2ff;color:#3454b4;font-size:10px;font-weight:700}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 28px));box-shadow:0 25px 80px #16243c44}dialog::backdrop{background:#15223877}.modal{padding:21px}.modal h3{margin:0 0 5px}.modal p{font-size:12px;color:var(--muted);line-height:1.5}.modal label{display:block;font-size:12px;font-weight:650;margin:13px 0 5px}.modal input,.modal select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.help{font-size:11px;color:var(--muted);line-height:1.55;margin-top:14px}.hidden{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:start;flex-direction:column}}
-@media(max-width:520px){header{align-items:flex-start}.brand h1{font-size:17px}.actions button{padding:9px}.grid{gap:8px}.card{padding:12px}.index-value{font-size:18px}.ticker-item{padding:5px 17px}}
+@media(max-width:520px){header{align-items:flex-start}.brand h1{font-size:17px}.actions button{padding:9px}.grid{gap:8px}.card{padding:12px}.index-value{font-size:18px}.ticker-item{padding:7px 22px}.ticker-item b{font-size:18px}.ticker-item strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.track{animation:none}}
 </style>
 </head>
@@ -33,7 +33,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 28px));
  <div class="actions"><button id="refreshBtn" class="primary">↻ Refresh sheet</button><button id="fullBtn">⛶ Fullscreen</button></div>
 </header>
 <main>
- <div class="notice"><b>Google Sheets feed</b><span id="feedNotice">Connection test: waiting for Google Sheets. This page will report a specific error if the browser cannot complete the request.</span></div>
+ <div class="notice"><b>Google Sheets feed</b><span id="feedNotice">Connecting to your published Google Sheet. Quotes and timestamps will be shown exactly as supplied by the sheet; the dashboard does not independently verify market data.</span></div>
  <section class="ticker">
   <div class="ticker-top"><span>Market tape · US + Canada</span><span id="tickerStatus">Connecting…</span></div>
   <div class="marquee"><div class="track" id="tickerTrack"></div></div>
@@ -44,93 +44,33 @@ dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 28px));
  <section class="panel">
   <div class="toolbar"><div class="toolbar-left"><input id="search" class="search" placeholder="Search symbol or company…" aria-label="Search watchlist"><span class="tag" id="count">0 securities</span></div><div class="toolbar-left"><button id="exportBtn">Export current view</button></div></div>
   <div class="table-wrap"><table><thead><tr><th>Security</th><th>Last price</th><th>Day change</th><th>Day %</th><th>Currency</th><th>Quote time</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div id="empty" class="empty hidden">No matching securities. Add a symbol or clear your search.</div>
+  <div id="empty" class="empty hidden">No matching securities. Check your sheet or clear your search.</div>
  </section>
  <div class="footer"><span id="lastUpdated">Waiting for first sheet refresh…</span><span>Source: your published Google Sheets CSV</span></div>
- <p class="help">The sheet is published for link-based viewing, so anyone with the published URL may be able to read its contents. Published-sheet updates can take a few minutes to appear. The dashboard refreshes periodically, but that does not make the underlying quotes real-time.</p>
+ <p class="help">Company marks are loaded from website favicons and may vary in appearance or availability. The sheet is published for link-based viewing, so anyone with the published URL may be able to read its contents. Published-sheet updates can take a few minutes to appear. The dashboard refreshes periodically, but that does not make the underlying quotes real-time.</p>
 </main>
-
 <script>
 // Published CSV supplied by the user. Read-only; no Google API key required.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgFY3pWng19oMQTYmPudJfh51wEJdwSWUSHnnXPWIvvfRLga-HSOAmwRDuE34pknZEzzD9InX3d7aq/pub?output=csv";
 const REFRESH_MS = 5 * 60 * 1000;
 let watch = [];
 let lastSheetRows = [];
+const LOGO_DOMAINS={AMZN:"amazon.com",ORCL:"oracle.com",PLTR:"palantir.com",RSG:"republicservices.com",WM:"wm.com",CMG:"chipotle.com","RY.TO":"rbc.com","SHOP.TO":"shopify.com",SPY:"ssga.com",QQQ:"invesco.com",DIA:"ssga.com",TSX:"tsx.com"};
+const logoUrl=x=>`https://www.google.com/s2/favicons?domain=${encodeURIComponent(LOGO_DOMAINS[x.symbol]||x.domain||((x.symbol||"").includes(".TO")?"tmx.com":""))}&sz=64`;
+const initials=x=>(x.name||x.symbol||"?").replace(/[^A-Za-z0-9 ]/g,"").split(/\s+/).slice(0,2).map(s=>s[0]||"").join("").toUpperCase();
+function logoMarkup(x,small=false){const cls=small?"company-logo ticker-logo":"company-logo";const domain=LOGO_DOMAINS[x.symbol]||x.domain||((x.symbol||"").includes(".TO")?"tmx.com":"");if(!domain)return `<span class="${cls}">${esc(initials(x))}</span>`;return `<span class="${cls}"><span>${esc(initials(x))}</span><img src="${logoUrl(x)}" alt="" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span>`}
 const money=(v,c)=>new Intl.NumberFormat("en-CA",{style:"currency",currency:c||"USD",maximumFractionDigits:2}).format(v);
 const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
 function cls(v){return v>0?"up":v<0?"down":"flat"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function parseCSV(text){
- const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){row.push(field);field=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);row=[];field=""}else field+=c}
- row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);return rows;
-}
+function parseCSV(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){row.push(field);field=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);row=[];field=""}else field+=c}row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);return rows}
 function key(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function number(v){if(v==null||String(v).trim()==="")return null;let s=String(v).trim().replace(/[,$%\s]/g,"").replace(/[−–]/g,"-");if(/^\(.*\)$/.test(s))s="-"+s.slice(1,-1);const n=Number(s);return Number.isFinite(n)?n:null}
 function find(row,headers,names){for(const n of names){const i=headers.indexOf(key(n));if(i>=0&&row[i]!=null&&String(row[i]).trim()!=="")return row[i]}return ""}
-function normalize(rows){
- if(rows.length<2)throw Error("The published CSV did not contain a header row and any data rows.");
- const headers=rows[0].map(key);
- const symbolNames=["symbol","ticker","tickersymbol","stock","security","code"];
- if(!headers.some(h=>symbolNames.map(key).includes(h)))throw Error("I couldn't identify a ticker column. Please include a header such as Symbol or Ticker.");
- return rows.slice(1).map(r=>{
-  const symbol=String(find(r,headers,symbolNames)).trim().toUpperCase();if(!symbol)return null;
-  const name=String(find(r,headers,["name","company","companyname","securityname","description"])||symbol).trim();
-  const marketRaw=String(find(r,headers,["market","exchange","listingmarket"])||"").trim().toUpperCase();
-  const market=marketRaw||(/\.TO$/.test(symbol)?"TSX":/\.V$/.test(symbol)?"TSXV":"US");
-  const currency=String(find(r,headers,["currency","ccy"])||(market.includes("TSX")||market.includes("CAN")?"CAD":"USD")).trim().toUpperCase();
-  const price=number(find(r,headers,["price","last","lastprice","lastsale","close","currentprice","quote"]));
-  let change=number(find(r,headers,["change","daychange","pricechange","netchange"]));
-  let changePct=number(find(r,headers,["changepct","changepercent","percentchange","daychangepercent","pctchange","change%"]));
-  const previous=number(find(r,headers,["previousclose","prevclose","priorclose"]));
-  if(change==null&&price!=null&&previous!=null)change=price-previous;
-  if(changePct==null&&change!=null&&previous)changePct=change/previous*100;
-  const updatedAt=String(find(r,headers,["updatedat","updated","quotetime","timestamp","datetime","date","asof"])||"Sheet value").trim();
-  return {symbol,name,market,currency,price,change,changePct,updatedAt};
- }).filter(Boolean);
-}
-function render(){
- const q=document.getElementById("search").value.toLowerCase();
- const list=watch.filter(x=>(x.symbol+" "+x.name).toLowerCase().includes(q));
- document.getElementById("count").textContent=watch.length+" securities";
- document.getElementById("empty").classList.toggle("hidden",list.length!==0);
- document.getElementById("rows").innerHTML=list.map(x=>`<tr><td>${esc(x.symbol)}<span class="market-pill">${esc(x.market)}</span><span class="company">${esc(x.name)}</span></td><td>${x.price==null?"—":money(x.price,x.currency)}</td><td class="${cls(Number(x.change)||0)}">${x.change==null?"—":(Number(x.change)>0?"+":"")+Number(x.change).toFixed(2)}</td><td class="${cls(Number(x.changePct)||0)}">${x.changePct==null?"—":pct(Number(x.changePct))}</td><td>${esc(x.currency)}</td><td>${esc(x.updatedAt||"—")}</td><td></td></tr>`).join("");
- const tape=watch.map(x=>`<span class="ticker-item"><b>${esc(x.symbol)}</b><small>${esc(x.currency)}</small><strong>${x.price==null?"—":money(x.price,x.currency)}</strong><strong class="${cls(Number(x.changePct)||0)}">${x.changePct==null?"—":pct(Number(x.changePct))}</strong></span>`).join("");
- document.getElementById("tickerTrack").innerHTML=tape+tape;
- document.getElementById("tickerStatus").textContent=watch.length+" symbols · Google Sheet";
- const indexes=watch.filter(x=>/index|benchmark/i.test(x.market)||/^\^(GSPC|IXIC|DJI|GSPTSE)$/.test(x.symbol));
- document.getElementById("indices").innerHTML=indexes.length?indexes.map(x=>`<article class="card"><div class="index-name">${esc(x.name)}</div><div class="index-value">${x.price==null?"—":Number(x.price).toLocaleString("en-CA")}</div><div class="index-meta ${cls(Number(x.changePct)||0)}">${x.change==null?"":(x.change>0?"+":"")+Number(x.change).toFixed(2)} ${x.changePct==null?"":`(${pct(Number(x.changePct))})`}</div></article>`).join(""):'<article class="card"><div class="index-name">No benchmark rows detected</div><div class="index-meta">Add index rows to your sheet to show them here.</div></article>';
-}
-async function refreshSheet(){
- const btn=document.getElementById("refreshBtn");btn.disabled=true;btn.textContent="Refreshing…";
- document.getElementById("tickerStatus").textContent="Fetching sheet…";
- document.getElementById("feedNotice").textContent="Request started. Allow up to 15 seconds; this test will display the browser's result.";
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),15000);
- try{
-  const response=await fetch(SHEET_CSV_URL,{cache:"no-store",mode:"cors",signal:controller.signal});
-  if(!response.ok)throw Error("Google Sheets returned HTTP "+response.status);
-  const text=await response.text();
-  if(/<html|accounts\.google\.com/i.test(text.slice(0,500)))throw Error("Google returned a sign-in or HTML page instead of CSV. Check that the tab is published to the web as CSV.");
-  const parsed=normalize(parseCSV(text));
-  if(!parsed.length)throw Error("No ticker rows were found in the published sheet.");
-  watch=parsed;lastSheetRows=parsed;render();
-  const now=new Date().toLocaleString();
-  document.getElementById("lastUpdated").textContent="Dashboard fetched: "+now+" · source timestamps shown per row";
-  document.getElementById("feedNotice").textContent="Connected successfully. Read "+parsed.length+" securities from your Google Sheets CSV. Values and timestamps are supplied by the sheet.";
- }catch(err){
-  let detail=err.name==="AbortError"?"The request timed out after 15 seconds.":err.message||String(err);
-  if(err.name==="TypeError")detail="The browser blocked or could not complete the cross-origin fetch (often a CORS restriction). Opening the CSV directly in Safari can work even when JavaScript fetch is blocked.";
-  document.getElementById("tickerStatus").textContent="Feed unavailable";
-  document.getElementById("feedNotice").textContent="Connection test failed: "+detail+" If this HTML is opened from Files as a local file, Safari may restrict cross-origin requests from file:// pages. A hosted HTTPS copy or a small server-side feed may be needed.";
-  document.getElementById("lastUpdated").textContent="Connection test failed · "+new Date().toLocaleString();
-  if(!lastSheetRows.length){watch=[];render()}
- }finally{clearTimeout(timeout);btn.disabled=false;btn.textContent="↻ Refresh sheet"}
-}
-document.getElementById("search").addEventListener("input",render);
-document.getElementById("refreshBtn").addEventListener("click",refreshSheet);
-document.getElementById("fullBtn").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-document.getElementById("exportBtn").onclick=()=>{const keys=["symbol","name","market","currency","price","change","changePct","updatedAt"];const lines=[keys.join(","),...watch.map(x=>keys.map(k=>'"'+String(x[k]??"").replace(/"/g,'""')+'"').join(","))];const blob=new Blob([lines.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="marketboard-watchlist.csv";a.click();URL.revokeObjectURL(a.href)};
+function normalize(rows){if(rows.length<2)throw Error("The published CSV did not contain a header row and any data rows.");const headers=rows[0].map(key);const symbolNames=["symbol","ticker","tickersymbol","stock","security","code"];if(!headers.some(h=>symbolNames.map(key).includes(h)))throw Error("I couldn't identify a ticker column. Please include a header such as Symbol or Ticker.");return rows.slice(1).map(r=>{const symbol=String(find(r,headers,symbolNames)).trim().toUpperCase();if(!symbol)return null;const name=String(find(r,headers,["name","company","companyname","securityname","description"])||symbol).trim();const marketRaw=String(find(r,headers,["market","exchange","listingmarket"])||"").trim().toUpperCase();const market=marketRaw||(/\.TO$/.test(symbol)?"TSX":/\.V$/.test(symbol)?"TSXV":"US");const currency=String(find(r,headers,["currency","ccy"])||(market.includes("TSX")||market.includes("CAN")?"CAD":"USD")).trim().toUpperCase();const price=number(find(r,headers,["price","last","lastprice","lastsale","close","currentprice","quote"]));let change=number(find(r,headers,["change","daychange","pricechange","netchange"]));let changePct=number(find(r,headers,["changepct","changepercent","percentchange","daychangepercent","pctchange","change%"]));const previous=number(find(r,headers,["previousclose","prevclose","priorclose"]));if(change==null&&price!=null&&previous!=null)change=price-previous;if(changePct==null&&change!=null&&previous)changePct=change/previous*100;const updatedAt=String(find(r,headers,["updatedat","updated","quotetime","timestamp","datetime","date","asof"])||"Sheet value").trim();return {symbol,name,market,currency,price,change,changePct,updatedAt}}).filter(Boolean)}
+function render(){const q=document.getElementById("search").value.toLowerCase();const list=watch.filter(x=>(x.symbol+" "+x.name).toLowerCase().includes(q));document.getElementById("count").textContent=watch.length+" securities";document.getElementById("empty").classList.toggle("hidden",list.length!==0);document.getElementById("rows").innerHTML=list.map(x=>`<tr><td><div class="security-cell">${logoMarkup(x)}<div>${esc(x.symbol)}<span class="market-pill">${esc(x.market)}</span><span class="company">${esc(x.name)}</span></div></div></td><td>${x.price==null?"—":money(x.price,x.currency)}</td><td class="${cls(Number(x.change)||0)}">${x.change==null?"—":(Number(x.change)>0?"+":"")+Number(x.change).toFixed(2)}</td><td class="${cls(Number(x.changePct)||0)}">${x.changePct==null?"—":pct(Number(x.changePct))}</td><td>${esc(x.currency)}</td><td>${esc(x.updatedAt||"—")}</td><td></td></tr>`).join("");const tape=watch.map(x=>`<span class="ticker-item">${logoMarkup(x,true)}<b>${esc(x.symbol)}</b><small>${esc(x.currency)}</small><strong>${x.price==null?"—":money(x.price,x.currency)}</strong><strong class="ticker-change ${cls(Number(x.changePct)||0)}">${x.changePct==null?"—":pct(Number(x.changePct))}</strong></span>`).join("");document.getElementById("tickerTrack").innerHTML=tape+tape;document.getElementById("tickerStatus").textContent=watch.length+" symbols · Google Sheet";const indexes=watch.filter(x=>/index|benchmark/i.test(x.market)||/^\^(GSPC|IXIC|DJI|GSPTSE)$/.test(x.symbol));document.getElementById("indices").innerHTML=indexes.length?indexes.map(x=>`<article class="card"><div class="index-name">${esc(x.name)}</div><div class="index-value">${x.price==null?"—":Number(x.price).toLocaleString("en-CA")}</div><div class="index-meta ${cls(Number(x.changePct)||0)}">${x.change==null?"":(x.change>0?"+":"")+Number(x.change).toFixed(2)} ${x.changePct==null?"":`(${pct(Number(x.changePct))})`}</div></article>`).join(""):'<article class="card"><div class="index-name">No benchmark rows detected</div><div class="index-meta">Add index rows to your sheet to show them here.</div></article>'}
+async function refreshSheet(){const btn=document.getElementById("refreshBtn");btn.disabled=true;btn.textContent="Refreshing…";document.getElementById("tickerStatus").textContent="Fetching sheet…";document.getElementById("feedNotice").textContent="Connecting to your published Google Sheet. Quotes and timestamps will be shown exactly as supplied by the sheet; the dashboard does not independently verify market data.";const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(SHEET_CSV_URL,{cache:"no-store",mode:"cors",signal:controller.signal});if(!response.ok)throw Error("Google Sheets returned HTTP "+response.status);const text=await response.text();if(/<html|accounts\.google\.com/i.test(text.slice(0,500)))throw Error("Google returned a sign-in or HTML page instead of CSV. Check that the tab is published to the web as CSV.");const parsed=normalize(parseCSV(text));if(!parsed.length)throw Error("No ticker rows were found in the published sheet.");watch=parsed;lastSheetRows=parsed;render();document.getElementById("lastUpdated").textContent="Dashboard fetched: "+new Date().toLocaleString()+" · source timestamps shown per row";document.getElementById("feedNotice").textContent="Connected successfully. Read "+parsed.length+" securities from your Google Sheets CSV. Values and timestamps are supplied by the sheet."}catch(err){let detail=err.name==="AbortError"?"The request timed out after 15 seconds.":err.message||String(err);if(err.name==="TypeError")detail="The browser blocked or could not complete the cross-origin fetch (often a CORS restriction).";document.getElementById("tickerStatus").textContent="Feed unavailable";document.getElementById("feedNotice").textContent="Connection failed: "+detail;if(!lastSheetRows.length){watch=[];render()}}finally{clearTimeout(timeout);btn.disabled=false;btn.textContent="↻ Refresh sheet"}}
+document.getElementById("search").addEventListener("input",render);document.getElementById("refreshBtn").addEventListener("click",refreshSheet);document.getElementById("fullBtn").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};document.getElementById("exportBtn").onclick=()=>{const keys=["symbol","name","market","currency","price","change","changePct","updatedAt"];const lines=[keys.join(","),...watch.map(x=>keys.map(k=>'"'+String(x[k]??"").replace(/"/g,'""')+'"').join(","))];const blob=new Blob([lines.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="marketboard-watchlist.csv";a.click();URL.revokeObjectURL(a.href)};
 refreshSheet();setInterval(refreshSheet,REFRESH_MS);
 </script>
 </body></html>
