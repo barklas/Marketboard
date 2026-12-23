@@ -427,6 +427,60 @@ const fetchTime = new Intl.DateTimeFormat("en-CA", {
   hour: "numeric", minute: "2-digit", second: "2-digit",
 });
 
+// Store complete CSV snapshots so prices and their source timestamps stay together.
+const SHEET_CACHE_KEY = "marketboard.sheetSnapshot.v1";
+
+function sheetSnapshot(csv, fetchedAt) {
+  if (/<html|accounts\.google\.com/i.test(csv.slice(0, 500))) {
+    throw Error("Google returned an HTML page. Check that the sheet is published as CSV.");
+  }
+  const quotes = normalize(parseCSV(csv));
+  if (!quotes.length) throw Error("No ticker rows were found in the published sheet.");
+  const securities = quotes.filter(quote => !quote.isOverviewQuote);
+  const overview = quotes.filter(quote => quote.isOverviewQuote);
+  const dated = securities.filter(quote => quote.updatedAt).length;
+  const missingBenchmarks = overview.filter(quote =>
+    quote.symbol !== BITCOIN_SYMBOL && (quote.price == null || quote.changePct == null)
+  ).length;
+  return {
+    csv, fetchedAt, securities, overview, dated, missingBenchmarks,
+    incomplete: missingBenchmarks > 0 || (securities.length > 0 && dated === 0),
+    symbols: JSON.stringify(quotes.map(quote => quote.symbol).sort()),
+  };
+}
+
+function restoreSheet() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(SHEET_CACHE_KEY));
+    if (!cached || typeof cached.csv !== "string" || !Number.isFinite(Date.parse(cached.fetchedAt))) return null;
+    const snapshot = sheetSnapshot(cached.csv, new Date(cached.fetchedAt));
+    return snapshot.incomplete ? null : snapshot;
+  } catch {
+    return null;
+  }
+}
+
+let lastCompleteSheet = restoreSheet();
+
+async function fetchSheet(signal) {
+  const response = await fetch(SHEET_CSV_URL, { cache: "no-store", mode: "cors", signal });
+  if (!response.ok) throw Error("Google Sheets returned HTTP " + response.status);
+  return sheetSnapshot(await response.text(), new Date());
+}
+
+function showSheet(snapshot, cached = false) {
+  watch = snapshot.securities;
+  overviewQuotes = snapshot.overview;
+  if (sortBy === "change" && !watch.some(quote => quote.change != null)) sortBy = null;
+  renderSort();
+  renderWatchlist();
+  renderMarket();
+  const fetchClock = byId("lastUpdated");
+  fetchClock.dateTime = snapshot.fetchedAt.toISOString();
+  fetchClock.textContent = fetchTime.format(snapshot.fetchedAt);
+  fetchClock.title = cached ? "Saved Google Sheet fetch time" : "Google Sheet fetch time";
+}
+
 async function refreshSheet() {
   if (refreshing) return;
   refreshing = true;
@@ -439,36 +493,53 @@ async function refreshSheet() {
   const bitcoinRefresh = refreshBitcoin();
 
   try {
-    const response = await fetch(SHEET_CSV_URL, { cache: "no-store", mode: "cors", signal: controller.signal });
-    if (!response.ok) throw Error("Google Sheets returned HTTP " + response.status);
-    const csv = await response.text();
-    if (/<html|accounts\.google\.com/i.test(csv.slice(0, 500))) {
-      throw Error("Google returned an HTML page. Check that the sheet is published as CSV.");
+    let snapshot = await fetchSheet(controller.signal);
+    if (snapshot.incomplete) {
+      // Published Sheets can intermittently omit calculated cells.
+      try {
+        const retry = await fetchSheet(controller.signal);
+        if (!retry.incomplete) snapshot = retry;
+      } catch {
+        // Keep the readable response if the retry fails.
+      }
     }
-    const quotes = normalize(parseCSV(csv));
-    if (!quotes.length) throw Error("No ticker rows were found in the published sheet.");
-    watch = quotes.filter(quote => !quote.isOverviewQuote);
-    overviewQuotes = quotes.filter(quote => quote.isOverviewQuote);
-    if (sortBy === "change" && !watch.some(quote => quote.change != null)) sortBy = null;
-    renderSort();
-    renderWatchlist();
-    renderMarket();
-    const dated = watch.filter(quote => quote.updatedAt).length;
-    const fetchedAt = new Date();
-    const fetchClock = byId("lastUpdated");
-    fetchClock.dateTime = fetchedAt.toISOString();
-    fetchClock.textContent = fetchTime.format(fetchedAt);
-    const timestampStatus = dated === 0
-      ? "The sheet supplies no quote timestamps."
-      : `The sheet supplies quote timestamps for ${dated} of ${watch.length} securities.`;
-    const overviewStatus = overviewQuotes.length
-      ? ` and ${overviewQuotes.length} market overview ${overviewQuotes.length === 1 ? "quote" : "quotes"}` : "";
-    byId("feedNotice").textContent = `Connected. Loaded ${watch.length} securities${overviewStatus}. ${timestampStatus}`;
+
+    if (snapshot.incomplete && lastCompleteSheet?.symbols === snapshot.symbols) {
+      showSheet(lastCompleteSheet, true);
+      byId("feedNotice").textContent =
+        "Google Sheets returned an incomplete export. Showing the last complete snapshot from "
+        + fetchTime.format(lastCompleteSheet.fetchedAt) + ".";
+      return;
+    }
+
+    showSheet(snapshot);
+    if (!snapshot.incomplete) {
+      lastCompleteSheet = snapshot;
+      try {
+        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify({
+          csv: snapshot.csv, fetchedAt: snapshot.fetchedAt.toISOString(),
+        }));
+      } catch {
+        // The in-memory snapshot remains available if browser storage is disabled.
+      }
+    }
+    const overviewStatus = snapshot.overview.length
+      ? ` and ${snapshot.overview.length} market overview ${snapshot.overview.length === 1 ? "quote" : "quotes"}` : "";
+    const missingStatus = snapshot.missingBenchmarks
+      ? ` Index data is incomplete for ${snapshot.missingBenchmarks} benchmarks.` : "";
+    byId("feedNotice").textContent =
+      `${snapshot.incomplete ? "Incomplete Google Sheets export." : "Connected."} Loaded ${watch.length} securities${overviewStatus}. `
+      + `Quote timestamps supplied for ${snapshot.dated} of ${watch.length} securities.` + missingStatus;
   } catch (error) {
     const reason = error.name === "AbortError" ? "The request timed out after 15 seconds."
       : error.name === "TypeError" ? "The browser could not fetch the published sheet."
         : error.message;
-    byId("feedNotice").textContent = `Connection failed. ${reason}${watch.length || overviewQuotes.length ? " Showing the last successful refresh." : ""}`;
+    if (!watch.length && !overviewQuotes.length && lastCompleteSheet) showSheet(lastCompleteSheet, true);
+    const showingComplete = lastCompleteSheet &&
+      byId("lastUpdated").dateTime === lastCompleteSheet.fetchedAt.toISOString();
+    byId("feedNotice").textContent = `Connection failed. ${reason}` + (showingComplete
+      ? " Showing the last complete snapshot from " + fetchTime.format(lastCompleteSheet.fetchedAt) + "."
+      : watch.length || overviewQuotes.length ? " Showing the last received data." : "");
   } finally {
     clearTimeout(timeout);
     if (await bitcoinRefresh) renderOverview();
